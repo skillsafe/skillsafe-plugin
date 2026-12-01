@@ -3,7 +3,7 @@
 Back up your agent skills privately, with version history, and restore them on
 any machine. Turn them into hosted web apps for yourself or to share. Find and
 security-check skills in the [SkillSafe skill registry](https://skillsafe.ai/).
-Works in Codex and Gemini CLI.
+Works in Claude Code, Codex and Gemini CLI.
 
 Browse security-scanned skills at [skillsafe.ai/skills](https://skillsafe.ai/skills/)
 and hosted apps at [skillsafe.ai/apps](https://skillsafe.ai/apps/).
@@ -43,6 +43,12 @@ The plugin also connects your agent to the SkillSafe MCP server at
 | `scan_mcp_config` | Scan MCP tool definitions or server configs for poisoning patterns. |
 
 ## Install
+
+**Claude Code**
+
+```
+/plugin install skillsafe --marketplace skillsafe/skillsafe-plugin
+```
 
 **Codex**
 

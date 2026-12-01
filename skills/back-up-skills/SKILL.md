@@ -31,12 +31,13 @@ A skill is a folder containing `SKILL.md`. Ask the user which skills to back
 up, or offer the ones found in the usual places:
 
 - this agent's personal skills folder (for example `~/.agents/skills/`,
-  `~/.codex/skills/`, or `~/.gemini/skills/`)
-- the current project's skills folder (for example `.agents/skills/` or
-  `.gemini/skills/`)
+  `~/.claude/skills/`, `~/.codex/skills/`, or `~/.gemini/skills/`)
+- the current project's skills folder (for example `.agents/skills/`,
+  `.claude/skills/` or `.gemini/skills/`)
 
 ```bash
-find ~/.agents/skills ~/.codex/skills ~/.gemini/skills .agents/skills .gemini/skills \
+find ~/.agents/skills ~/.claude/skills ~/.codex/skills ~/.gemini/skills \
+  .agents/skills .claude/skills .gemini/skills \
   -maxdepth 2 -name SKILL.md 2>/dev/null
 ```
 

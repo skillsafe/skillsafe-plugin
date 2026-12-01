@@ -1,0 +1,15 @@
+{
+  "name": "skillsafe",
+  "owner": {
+    "name": "SkillSafe (Hi1 Capital LLC)",
+    "email": "support@skillsafe.ai"
+  },
+  "description": "The SkillSafe plugin: back up your agent skills and deploy them as hosted apps.",
+  "plugins": [
+    {
+      "name": "skillsafe",
+      "source": "./",
+      "description": "Back up your agent skills privately with version history and restore them on any machine, and deploy them as hosted web apps for yourself or to share."
+    }
+  ]
+}

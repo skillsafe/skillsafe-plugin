@@ -1,0 +1,34 @@
+{
+  "name": "skillsafe",
+  "displayName": "SkillSafe",
+  "version": "2.2.0",
+  "description": "Back up your agent skills privately with version history and restore them on any machine, and deploy them as hosted web apps for yourself or to share.",
+  "author": {
+    "name": "SkillSafe (Hi1 Capital LLC)",
+    "email": "support@skillsafe.ai",
+    "url": "https://skillsafe.ai"
+  },
+  "homepage": "https://skillsafe.ai",
+  "repository": "https://github.com/skillsafe/skillsafe-plugin",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "backup",
+    "sync",
+    "deploy",
+    "apps",
+    "hosting",
+    "security"
+  ],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://github.com/skillsafe/skillsafe-plugin#readme",
+  "supportUrl": "https://skillsafe.ai/support/",
+  "privacyPolicyUrl": "https://skillsafe.ai/privacy-policy/",
+  "termsOfServiceUrl": "https://skillsafe.ai/terms-of-service/",
+  "mcpServers": {
+    "skillsafe": {
+      "type": "http",
+      "url": "https://api.skillsafe.ai/mcp"
+    }
+  }
+}
