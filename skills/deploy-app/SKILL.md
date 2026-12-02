@@ -1,6 +1,6 @@
 ---
 name: deploy-app
-description: Turn the user's skills or an idea into a hosted web app at https://SLUG.skillsafe.ai, either private for their own use or shared with specific people, anyone with the link, or the public directory. Use when the user wants to deploy, host, or publish an app, run a skill in the browser or from their phone, or let people without an agent use what they built.
+description: Turn the user's skills, an idea, or a Claude artifact (a claude.ai artifact link or its HTML) into a hosted web app at https://SLUG.skillsafe.ai, either private for their own use or shared with specific people, anyone with the link, or the public directory. Use when the user wants to deploy, host, or publish an app, run a skill in the browser or from their phone, or let people without an agent use what they built, or turn an artifact made in Claude into an app.
 ---
 
 # Deploy an app on SkillSafe
@@ -152,6 +152,76 @@ days left) the next time any SkillSafe skill runs; step 1 of
 **Never run the browser sign-in instead of verifying** while the temporary
 app should be kept: it stores a different key and leaves the app behind on
 the temporary account, to be deleted.
+
+## Turn a Claude artifact into an app
+
+When the user gives you a Claude artifact (a `claude.ai/artifact/…`,
+`claude.ai/code/artifact/…`, `claude.ai/public/artifacts/…` or `claude.site`
+link, or the artifact's HTML file) and wants it as an app, the platform keeps
+the artifact's own page as the app and connects its `window.claude` calls to
+metered AI runs. Steps 1 and 0 still apply (who it is for; a key), then:
+
+1. **Get the artifact's code into a local file.** SkillSafe cannot open the
+   link itself: the page at that address loads the artifact in the browser,
+   and most artifacts are private to their owner.
+   - If you have a tool that reads Claude artifact links (in Claude Code, the
+     Artifact tool's `read` action), read the link with it and save the page
+     it returns to a file such as `artifact.html`. It returns the full code
+     only for the user's own artifacts, or ones they can edit.
+   - Otherwise, or if that read gives you only a summary, ask the user to open
+     the artifact in Claude, copy or download its code, and give you the file
+     or paste it.
+   - Only import an artifact the user made or has the right to republish.
+2. **Import, create and upload in one call.** Use the slug, title and
+   visibility from step 1 (`private`, or `unlisted` on a temporary key):
+
+```bash
+python3 - artifact.html SLUG "Title" private <<'EOF'
+import json, os, sys, urllib.request, urllib.error
+cfg = json.load(open(os.path.expanduser("~/.skillsafe/config.json")))
+base = cfg.get("api_base", "https://api.skillsafe.ai")
+path, slug, title, visibility = sys.argv[1:5]
+def call(method, p, body):
+    req = urllib.request.Request(base + p, data=json.dumps(body).encode(), method=method,
+                                 headers={"Authorization": f"Bearer {cfg['api_key']}", "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read() or b"{}")
+st, res = call("POST", "/v1/import/artifact", {"content": open(path, encoding="utf-8").read(), "title": title})
+if st != 200:
+    sys.exit(f"import failed ({st}): {res.get('error')}")
+d = res["data"]
+for note in d["digest"].get("notes", []):
+    print("note:", note)
+if not d.get("files"):
+    print("kind:", d["digest"]["kind"], "- not a plain HTML artifact, so it cannot keep its own page")
+    print(json.dumps({"spec": d["spec"], "suggested_system_prompt": d.get("suggested_system_prompt")}, indent=2))
+    sys.exit(0)
+st, res = call("POST", "/v1/apps", {"slug": slug, "title": title, "description": (d["digest"].get("title") or title)[:200],
+                                    "visibility": visibility, "system_prompt": d["artifact_system_prompt"]})
+if st not in (200, 201):
+    sys.exit(f"create failed ({st}): {res.get('error')}")
+st, res = call("POST", f"/v1/apps/{slug}/releases", {"files": d["files"]})
+print("release:", st, json.dumps(res.get("error") or {"ok": True}))
+EOF
+```
+
+3. **Read the output.**
+   - Each `note:` line is something the import changed, such as a removed
+     third-party script or an inline handler. Tell the user about the ones
+     that affect how the app works.
+   - A slug that is taken fails at create: pick another and run it again.
+   - A release blocked by the security scan names the file and line. Fix the
+     artifact file and upload just the release again (step 4 above).
+   - **A React (`.jsx`) artifact** stops after the import and prints a draft
+     form (`spec`). Prefer rewriting it yourself as one plain HTML file (vanilla
+     JavaScript, no JSX, no CDN scripts, same look and behavior) and running
+     step 2 on that. If it is a simple form-in, result-out tool, you can
+     instead publish the printed spec with steps 2 to 4 above.
+4. Finish with step 5 above: confirm the release, give the user
+   `https://SLUG.skillsafe.ai/`, and widen access only when they ask.
 
 ## Costs
 
