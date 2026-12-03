@@ -41,6 +41,7 @@ The plugin also connects your agent to the SkillSafe MCP server at
 | `get_install_commands` | Give the commands to install a skill; installs nothing itself. |
 | `scan_skill` | Scan skill files for prompt injection, credential theft, exfiltration, and other risks. |
 | `scan_mcp_config` | Scan MCP tool definitions or server configs for poisoning patterns. |
+| `scan_model` | Check a public Hugging Face model repo (GGUF, safetensors, chat templates) for data hidden after the model weights and for chat templates that inject instructions or run commands. Reads byte ranges only; downloads nothing to your machine. |
 
 ## Install
 
@@ -85,7 +86,7 @@ requests to `api.skillsafe.ai`; the skills send your own API key:
 |---|---|---|
 | `skillsafe-sign-in` | A sign-in request labelled with this computer's hostname, which you approve in your browser; or a request for a temporary key; and, if you choose to verify, your email address and the code sent to it. | The resulting API key is saved in `~/.skillsafe/config.json`, readable only by you. |
 | `back-up-skills` | The files of each skill you back up. `.env*` files, `.DS_Store`, and `.git`, `node_modules`, `__pycache__`, `.venv`, `venv` folders are never sent. | Stored privately in your account. Nobody else can see them unless you share them yourself. |
-| SkillSafe connector (MCP) | Your search text or task description; skill names you ask about; for the scan tools, the file contents or MCP tool definitions you ask it to scan. No API key. | Scans are analyzed and returned; they are not stored. |
+| SkillSafe connector (MCP) | Your search text or task description; skill names you ask about; for the scan tools, the file contents or MCP tool definitions you ask it to scan, or the Hugging Face repo link for `scan_model`. No API key. | Skill and MCP scans are analyzed and returned; they are not stored. A `scan_model` scan reads only the public repo; if it finds hard evidence (data appended after the weights, or a chat template that runs code or injects a payload), the repo is added to the public list of automated findings at skillsafe.ai/models/flagged/. Nothing about you is stored with it. |
 | `deploy-app` | The app's agent prompt (from your skills or written for you) and its web page files. | Hosted at `your-app.skillsafe.ai`, visible according to the visibility you choose (private by default). Every upload is security-scanned. |
 
 Running an app's AI uses SkillSafe credits, paid by whoever runs it. New
